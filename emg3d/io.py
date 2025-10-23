@@ -298,17 +298,7 @@ def _dict_deserialize(inp):
 
             # If it has a __class__-key, de-serialize.
             if '__class__' in value.keys():
-
-                # De-serialize, overwriting all the existing entries.
-                try:
-                    inst = utils._KNOWN_CLASSES[value['__class__']]
-                    inp[key] = inst.from_dict(value)
-                    continue
-
-                except (AttributeError, KeyError, TypeError) as e:
-                    # Gracefully fail.
-                    msg = f"emg3d: Could not de-serialize <{key}>: {e}"
-                    warnings.warn(msg, UserWarning)
+                pass
 
             # In no __class__-key or de-serialization fails, use recursion.
             _dict_deserialize(value)
