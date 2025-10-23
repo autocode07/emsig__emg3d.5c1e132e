@@ -257,10 +257,6 @@ class Field:
     @property
     def frequency(self):
         """Frequency (Hz)."""
-        if self._frequency is None:
-            return None
-        else:
-            return abs(self._frequency)
 
     @property
     def smu0(self):
