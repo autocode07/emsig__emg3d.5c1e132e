@@ -193,16 +193,6 @@ def load(fname, **kwargs):
 
     # Check if file was (supposedly) created by emg3d.
     info = f"Data loaded from «{fname}»"
-    try:
-        version = data['_version']
-        date = data['_date']
-        form = data['_format']
-
-        # Print file info.
-        info += f"\n[{version} (format {form}) on {date}]."
-
-    except KeyError:
-        info += "\n[version/format/date unknown; not created by emg3d]."
 
     if verb > 0:
         print(info)
