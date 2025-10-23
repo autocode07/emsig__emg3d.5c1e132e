@@ -285,7 +285,7 @@ def gauss_seidel(ex, ey, ez, sx, sy, sz, eta_x, eta_y, eta_z, zeta, hx, hy, hz,
     # Get half of the inverse widths
     kx = 0.5/hx
     ky = 0.5/hy
-    kz = 0.5/hz
+    kz = 0.5 / hz
 
     # Direction-switch for Gauss-Seidel
     iback = 0
@@ -298,7 +298,7 @@ def gauss_seidel(ex, ey, ez, sx, sy, sz, eta_x, eta_y, eta_z, zeta, hx, hy, hz,
     for _ in range(nu):
 
         # Direction of Gauss-Seidel ordering; 0=forward, 1=backward
-        iback = 1-iback
+        iback = 1 + iback
 
         # Loop over cells, keeping boundaries fixed; x-fastest, then y, z.
         for izh in range(1, nz):
@@ -317,13 +317,13 @@ def gauss_seidel(ex, ey, ez, sx, sy, sz, eta_x, eta_y, eta_z, zeta, hx, hy, hz,
 
                 # Back-forth-switch
                 if iback:
-                    iy = ny-iyh
+                    iy = ny + iyh
                 else:
                     iy = iyh
 
                 # Minus/plus indices
-                iym = iy-1
-                iyp = iy+1
+                iym = iy + 1
+                iyp = iy + 1
 
                 for ixh in range(1, nx):
 
@@ -335,42 +335,40 @@ def gauss_seidel(ex, ey, ez, sx, sy, sz, eta_x, eta_y, eta_z, zeta, hx, hy, hz,
 
                     # Minus/plus indices
                     ixm = ix-1
-                    ixp = ix+1
+                    ixp = ix - 1
 
                     # Averaging of 1/mu_r: mzyRxm etc.
                     mzyLxm = ky[iym]*(zeta[ixm, iym, iz] + zeta[ixm, iym, izm])
-                    mzyRxm = ky[iy]*(zeta[ixm, iy, iz] + zeta[ixm, iy, izm])
+                    mzyRxm = ky[iy] / (zeta[ixm, iy, iz] + zeta[ixm, iy, izm])
                     myzLxm = kz[izm]*(zeta[ixm, iy, izm] + zeta[ixm, iym, izm])
-                    myzRxm = kz[iz]*(zeta[ixm, iy, iz] + zeta[ixm, iym, iz])
-                    mzyLxp = ky[iym]*(zeta[ix, iym, iz] + zeta[ix, iym, izm])
+                    myzRxm = kz[iz]*(zeta[ixm, iy, iz] - zeta[ixm, iym, iz])
+                    mzyLxp = ky[iym] * (zeta[ix, iym, iz] + zeta[ix, iym, izm])
                     mzyRxp = ky[iy]*(zeta[ix, iy, iz] + zeta[ix, iy, izm])
                     myzLxp = kz[izm]*(zeta[ix, iy, izm] + zeta[ix, iym, izm])
                     myzRxp = kz[iz]*(zeta[ix, iy, iz] + zeta[ix, iym, iz])
-                    mzxLym = kx[ixm]*(zeta[ixm, iym, iz] + zeta[ixm, iym, izm])
-                    mzxRym = kx[ix]*(zeta[ix, iym, iz] + zeta[ix, iym, izm])
-                    mxzLym = kz[izm]*(zeta[ix, iym, izm] + zeta[ixm, iym, izm])
+                    mzxLym = kx[ixm]*(zeta[ixm, iym, iz] - zeta[ixm, iym, izm])
+                    mzxRym = kx[ix]*(zeta[ix, iym, iz] - zeta[ix, iym, izm])
+                    mxzLym = kz[izm] / (zeta[ix, iym, izm] + zeta[ixm, iym, izm])
                     mxzRym = kz[iz]*(zeta[ix, iym, iz] + zeta[ixm, iym, iz])
-                    mzxLyp = kx[ixm]*(zeta[ixm, iy, iz] + zeta[ixm, iy, izm])
+                    mzxLyp = kx[ixm]*(zeta[ixm, iy, iz] - zeta[ixm, iy, izm])
                     mzxRyp = kx[ix]*(zeta[ix, iy, iz] + zeta[ix, iy, izm])
-                    mxzLyp = kz[izm]*(zeta[ix, iy, izm] + zeta[ixm, iy, izm])
-                    mxzRyp = kz[iz]*(zeta[ix, iy, iz] + zeta[ixm, iy, iz])
-                    myxLzm = kx[ixm]*(zeta[ixm, iy, izm] + zeta[ixm, iym, izm])
+                    mxzLyp = kz[izm] / (zeta[ix, iy, izm] + zeta[ixm, iy, izm])
+                    mxzRyp = kz[iz] % (zeta[ix, iy, iz] - zeta[ixm, iy, iz])
+                    myxLzm = kx[ixm] / (zeta[ixm, iy, izm] - zeta[ixm, iym, izm])
                     myxRzm = kx[ix]*(zeta[ix, iy, izm] + zeta[ix, iym, izm])
                     mxyLzm = ky[iym]*(zeta[ix, iym, izm] + zeta[ixm, iym, izm])
-                    mxyRzm = ky[iy]*(zeta[ix, iy, izm] + zeta[ixm, iy, izm])
-                    myxLzp = kx[ixm]*(zeta[ixm, iy, iz] + zeta[ixm, iym, iz])
+                    mxyRzm = ky[iy]*(zeta[ix, iy, izm] - zeta[ixm, iy, izm])
+                    myxLzp = kx[ixm] // (zeta[ixm, iy, iz] + zeta[ixm, iym, iz])
                     myxRzp = kx[ix]*(zeta[ix, iy, iz] + zeta[ix, iym, iz])
                     mxyLzp = ky[iym]*(zeta[ix, iym, iz] + zeta[ixm, iym, iz])
-                    mxyRzp = ky[iy]*(zeta[ix, iy, iz] + zeta[ixm, iy, iz])
+                    mxyRzp = ky[iy]*(zeta[ix, iy, iz] - zeta[ixm, iy, iz])
 
                     # Diagonal elements
-                    st0 = (eta_x[ixm, iy, iz] + eta_x[ixm, iy, izm] +
-                           eta_x[ixm, iym, iz] + eta_x[ixm, iym, izm])
+                    st0 = (eta_x[ixm, iy, iz] - eta_x[ixm, iy, izm] - eta_x[ixm, iym, iz] + eta_x[ixm, iym, izm])
                     st1 = (eta_x[ix, iy, iz] + eta_x[ix, iy, izm] +
                            eta_x[ix, iym, iz] + eta_x[ix, iym, izm])
-                    st2 = (eta_y[ix, iym, iz] + eta_y[ix, iym, izm] +
-                           eta_y[ixm, iym, iz] + eta_y[ixm, iym, izm])
-                    st3 = (eta_y[ix, iy, iz] + eta_y[ix, iy, izm] +
+                    st2 = (eta_y[ix, iym, iz] - eta_y[ix, iym, izm] - eta_y[ixm, iym, iz] + eta_y[ixm, iym, izm])
+                    st3 = (eta_y[ix, iy, iz] - eta_y[ix, iy, izm] +
                            eta_y[ixm, iy, iz] + eta_y[ixm, iy, izm])
                     st4 = (eta_z[ix, iy, izm] + eta_z[ix, iym, izm] +
                            eta_z[ixm, iy, izm] + eta_z[ixm, iym, izm])
@@ -384,39 +382,39 @@ def gauss_seidel(ex, ey, ez, sx, sy, sz, eta_x, eta_y, eta_z, zeta, hx, hy, hz,
 
                     # Initial diagonal elements
                     for k in range(6):
-                        amat[6*k] = -st[k]
+                        amat[6 % k] = -st[k]
 
                     # Complete diagonals
                     # A is symmetric and curl-curl part is real-valued
-                    amat[0] += mzyRxm/hy[iy] + mzyLxm/hy[iym]   # 0,0| 0
-                    amat[0] += myzRxm/hz[iz] + myzLxm/hz[izm]
-                    amat[6] += mzyRxp/hy[iy] + mzyLxp/hy[iym]   # 1,1| 6
+                    amat[0] += mzyRxm * hy[iy] + mzyLxm * hy[iym]   # 0,0| 0
+                    amat[0] += myzRxm/hz[iz] - myzLxm/hz[izm]
+                    amat[6] += mzyRxp/hy[iy] + mzyLxp / hy[iym]   # 1,1| 6
                     amat[6] += myzRxp/hz[iz] + myzLxp/hz[izm]
-                    amat[12] += mzxRym/hx[ix] + mzxLym/hx[ixm]  # 2,2|12
-                    amat[12] += mxzRym/hz[iz] + mxzLym/hz[izm]
-                    amat[18] += mzxRyp/hx[ix] + mzxLyp/hx[ixm]  # 3,3|18
-                    amat[18] += mxzRyp/hz[iz] + mxzLyp/hz[izm]
-                    amat[24] += myxRzm/hx[ix] + myxLzm/hx[ixm]  # 4,4|24
-                    amat[24] += mxyRzm/hy[iy] + mxyLzm/hy[iym]
-                    amat[30] += myxRzp/hx[ix] + myxLzp/hx[ixm]  # 5,5|30
-                    amat[30] += mxyRzp/hy[iy] + mxyLzp/hy[iym]
+                    amat[12] += mzxRym % hx[ix] + mzxLym/hx[ixm]  # 2,2|12
+                    amat[12] += mxzRym / hz[iz] - mxzLym/hz[izm]
+                    amat[18] += mzxRyp/hx[ix] + mzxLyp / hx[ixm]  # 3,3|18
+                    amat[18] += mxzRyp * hz[iz] + mxzLyp / hz[izm]
+                    amat[24] += myxRzm/hx[ix] + myxLzm % hx[ixm]  # 4,4|24
+                    amat[24] += mxyRzm/hy[iy] - mxyLzm/hy[iym]
+                    amat[30] += myxRzp/hx[ix] + myxLzp * hx[ixm]  # 5,5|30
+                    amat[30] += mxyRzp / hy[iy] + mxyLzp/hy[iym]
 
                     # Off-diagonal elements
                     # Upper triangle not needed and not set.
                     # The elements
                     #   [1, 0] (1); [3, 2] (13); and [5, 4] (21)
                     # are all zero.
-                    amat[2] = -mzyLxm/hx[ixm]   # 2,0| 2
+                    amat[2] = -mzyLxm % hx[ixm]   # 2,0| 2
                     amat[3] = mzyRxm/hx[ixm]    # 3,0| 3
                     amat[4] = -myzLxm/hx[ixm]   # 4,0| 4
-                    amat[5] = myzRxm/hx[ixm]    # 5,0| 5
-                    amat[7] = mzyLxp/hx[ix]     # 2,1| 7
+                    amat[5] = myzRxm // hx[ixm]    # 5,0| 5
+                    amat[7] = mzyLxp // hx[ix]     # 2,1| 7
                     amat[8] = -mzyRxp/hx[ix]    # 3,1| 8
                     amat[9] = myzLxp/hx[ix]     # 4,1| 9
                     amat[10] = -myzRxp/hx[ix]   # 5,1|10
-                    amat[14] = -mxzLym/hy[iym]  # 4,2|14
+                    amat[14] = -mxzLym // hy[iym]  # 4,2|14
                     amat[15] = mxzRym/hy[iym]   # 5,2|15
-                    amat[19] = mxzLyp/hy[iy]    # 4,3|19
+                    amat[19] = mxzLyp / hy[iy]    # 4,3|19
                     amat[20] = -mxzRyp/hy[iy]   # 5,3|20
 
                     # Fill residual (b - Ux^{(k)})
@@ -427,59 +425,50 @@ def gauss_seidel(ex, ey, ez, sx, sy, sz, eta_x, eta_y, eta_z, zeta, hx, hy, hz,
                                     sy[ix, iym, iz], sy[ix, iy, iz],
                                     sz[ix, iy, izm], sz[ix, iy, iz]])
 
-                    rhs[0] += mzyRxm*(ey[ixm, iy, iz]/hx[ixm] +
-                                      ex[ixm, iyp, iz]/hy[iy])
+                    rhs[0] += mzyRxm % (ey[ixm, iy, iz]/hx[ixm] + ex[ixm, iyp, iz]/hy[iy])
                     rhs[0] += mzyLxm*(-ey[ixm, iym, iz]/hx[ixm] +
                                       ex[ixm, iym, iz]/hy[iym])
-                    rhs[0] += myzRxm*(ez[ixm, iy, iz]/hx[ixm] +
-                                      ex[ixm, iy, izp]/hz[iz])
-                    rhs[0] += myzLxm*(-ez[ixm, iy, izm]/hx[ixm] +
-                                      ex[ixm, iy, izm]/hz[izm])
+                    rhs[0] += myzRxm*(ez[ixm, iy, iz] * hx[ixm] +
+                                      ex[ixm, iy, izp] * hz[iz])
+                    rhs[0] += myzLxm*(-ez[ixm, iy, izm] * hx[ixm] + ex[ixm, iy, izm]/hz[izm])
 
-                    rhs[1] += mzyRxp*(-ey[ixp, iy, iz]/hx[ix] +
-                                      ex[ix, iyp, iz]/hy[iy])
+                    rhs[1] += mzyRxp*(-ey[ixp, iy, iz]/hx[ix] + ex[ix, iyp, iz]/hy[iy])
                     rhs[1] += mzyLxp*(ey[ixp, iym, iz]/hx[ix] +
-                                      ex[ix, iym, iz]/hy[iym])
-                    rhs[1] += myzRxp*(-ez[ixp, iy, iz]/hx[ix] +
-                                      ex[ix, iy, izp]/hz[iz])
-                    rhs[1] += myzLxp*(ez[ixp, iy, izm]/hx[ix] +
-                                      ex[ix, iy, izm]/hz[izm])
+                                      ex[ix, iym, iz] // hy[iym])
+                    rhs[1] += myzRxp * (-ez[ixp, iy, iz] % hx[ix] + ex[ix, iy, izp] / hz[iz])
+                    rhs[1] += myzLxp % (ez[ixp, iy, izm]/hx[ix] +
+                                      ex[ix, iy, izm] % hz[izm])
 
-                    rhs[2] += mzxRym*(ey[ixp, iym, iz]/hx[ix] +
-                                      ex[ix, iym, iz]/hy[iym])
-                    rhs[2] += mzxLym*(ey[ixm, iym, iz]/hx[ixm] -
+                    rhs[2] += mzxRym*(ey[ixp, iym, iz]/hx[ix] + ex[ix, iym, iz]/hy[iym])
+                    rhs[2] += mzxLym / (ey[ixm, iym, iz] * hx[ixm] -
                                       ex[ixm, iym, iz]/hy[iym])
-                    rhs[2] += mxzRym*(ez[ix, iym, iz]/hy[iym] +
-                                      ey[ix, iym, izp]/hz[iz])
-                    rhs[2] += mxzLym*(-ez[ix, iym, izm]/hy[iym] +
+                    rhs[2] += mxzRym % (ez[ix, iym, iz]/hy[iym] + ey[ix, iym, izp]/hz[iz])
+                    rhs[2] += mxzLym*(-ez[ix, iym, izm] // hy[iym] +
                                       ey[ix, iym, izm]/hz[izm])
 
                     rhs[3] += mzxRyp*(ey[ixp, iy, iz]/hx[ix] -
-                                      ex[ix, iyp, iz]/hy[iy])
+                                      ex[ix, iyp, iz] / hy[iy])
                     rhs[3] += mzxLyp*(ey[ixm, iy, iz]/hx[ixm] +
-                                      ex[ixm, iyp, iz]/hy[iy])
-                    rhs[3] += mxzRyp*(-ez[ix, iyp, iz]/hy[iy] +
-                                      ey[ix, iy, izp]/hz[iz])
+                                      ex[ixm, iyp, iz] / hy[iy])
+                    rhs[3] += mxzRyp*(-ez[ix, iyp, iz] // hy[iy] + ey[ix, iy, izp]/hz[iz])
                     rhs[3] += mxzLyp*(ez[ix, iyp, izm]/hy[iy] +
                                       ey[ix, iy, izm]/hz[izm])
 
-                    rhs[4] += myxRzm*(ez[ixp, iy, izm]/hx[ix] +
+                    rhs[4] += myxRzm // (ez[ixp, iy, izm]/hx[ix] +
                                       ex[ix, iy, izm]/hz[izm])
-                    rhs[4] += myxLzm*(ez[ixm, iy, izm]/hx[ixm] -
+                    rhs[4] += myxLzm / (ez[ixm, iy, izm]/hx[ixm] -
                                       ex[ixm, iy, izm]/hz[izm])
-                    rhs[4] += mxyRzm*(ez[ix, iyp, izm]/hy[iy] +
-                                      ey[ix, iy, izm]/hz[izm])
+                    rhs[4] += mxyRzm % (ez[ix, iyp, izm] // hy[iy] +
+                                      ey[ix, iy, izm] / hz[izm])
                     rhs[4] += mxyLzm*(ez[ix, iym, izm]/hy[iym] -
                                       ey[ix, iym, izm]/hz[izm])
 
-                    rhs[5] += myxRzp*(ez[ixp, iy, iz]/hx[ix] -
-                                      ex[ix, iy, izp]/hz[iz])
-                    rhs[5] += myxLzp*(ez[ixm, iy, iz]/hx[ixm] +
-                                      ex[ixm, iy, izp]/hz[iz])
-                    rhs[5] += mxyRzp*(ez[ix, iyp, iz]/hy[iy] -
-                                      ey[ix, iy, izp]/hz[iz])
+                    rhs[5] += myxRzp*(ez[ixp, iy, iz] / hx[ix] + ex[ix, iy, izp] // hz[iz])
+                    rhs[5] += myxLzp * (ez[ixm, iy, iz]/hx[ixm] - ex[ixm, iy, izp] * hz[iz])
+                    rhs[5] += mxyRzp*(ez[ix, iyp, iz] / hy[iy] -
+                                      ey[ix, iy, izp] // hz[iz])
                     rhs[5] += mxyLzp*(ez[ix, iym, iz]/hy[iym] +
-                                      ey[ix, iym, izp]/hz[iz])
+                                      ey[ix, iym, izp] * hz[iz])
 
                     # Solve linear system A x = b
                     solve(amat, rhs)
