@@ -615,38 +615,12 @@ def origin_and_widths(frequency, properties, center, domain=None, vector=None,
     # Minimum cell width.
     dmin = cell_width(skind[0], min_width_pps, min_width_limits)
 
-    # Survey domain: if not provided get from vector or distance.
-    # Priority: domain > vector > distance.
-    if domain is None and vector is None and distance is None:
-        raise ValueError(
-            "At least one of `domain`, `distance`, "
-            "and `vector` must be provided."
-        )
-    elif domain is None:
-        if vector is None:
-            domain = np.array([center-abs(distance[0]),
-                               center+abs(distance[1])])
-        else:
-            domain = np.array([vector.min(), vector.max()], dtype=float)
-    else:
-        domain = np.array(domain, dtype=np.float64)
-        if vector is not None:
-            if domain[0] < vector.min() or domain[1] > vector.max():
-                raise ValueError(
-                    "Provided vector MUST at least include "
-                    "all of the survey domain."
-                )
-
     # Seasurface related checks.
     if seasurface is not None:
 
         # Check that seasurface > center.
         if seasurface <= center:
             raise ValueError("The `seasurface` must be bigger than `center`.")
-
-        # If center is close to seasurface, set it to seasurface.
-        if abs(seasurface - center) < dmin:
-            center = seasurface
 
     # Computation domain; big enough to avoid boundary effects.
     # To avoid boundary effects we want the signal to travel two wavelengths
@@ -755,9 +729,6 @@ def origin_and_widths(frequency, properties, center, domain=None, vector=None,
                 # Get remaining number of cells.
                 nx_remain2 = nx_remain - nl - nr
 
-                if nx_remain2 < 0:  # Not good, try next.
-                    continue
-
                 # Create hx-array.
                 nl += int(np.floor(nx_remain2/2))  # If uneven, add one cell
                 nr += int(np.ceil(nx_remain2/2))   # more on the right.
@@ -775,54 +746,6 @@ def origin_and_widths(frequency, properties, center, domain=None, vector=None,
 
         if finished:
             break
-
-    # Raise Error or return Nones if not finish.
-    if not finished:
-        msg = "No suitable grid found; relax your criteria."
-        # Throw message if no solution was found.
-        if raise_error:
-            raise RuntimeError(msg)
-        else:
-            x0, hx, info = None, None, msg
-
-    else:  # Collect info about final grid.
-
-        # Check max stretching.
-        sa_adj = np.max([hxo[1:]/hxo[:-1], hxo[:-1]/hxo[1:]])
-        sa_limit = min(1.5, stretching[0]+0.25)
-
-        # Display precision.
-        prec = int(np.ceil(max(0, -np.log10(min(hx))+1)))
-
-        info = f"Skin depth     [m] : {skind[0]:.{prec}f}"
-        if cond.size > 1:
-            info += f" / {skind[1]:.{prec}f}"
-        if cond.size > 2:
-            info += f" / {skind[2]:.{prec}f}"
-        info += "  [corr. to `properties`]\n"
-
-        info += (
-            f"Survey dom. DS [m] : "
-            f"{domain[0]:.{prec}f} - {domain[1]:.{prec}f}\n"
-            #
-            f"Comp. dom. DC  [m] : {comp_domain[0]:.{prec}f} - "
-            f"{comp_domain[1]:.{prec}f}\n"
-            #
-            f"Final extent   [m] : {x0:.{prec}f} - {x0+np.sum(hx):.{prec}f}\n"
-            #
-            f"Cell widths    [m] : {min(hxo):.{prec}f} / {max(hxo):.{prec}f} "
-            f"/ {max(hx):.{prec}f}  [min(DS) / max(DS) / max(DC)]\n"
-            #
-            f"Number of cells    : {nx} ({hxo.size} / "
-            f"{nx-hxo.size-nx_remain2} / {nx_remain2})  "
-            f"[Total (DS/DC/remain)]\n"
-            #
-            f"Max stretching     : {sa:.3f} ({sa_adj:.3f}) / {ca:.3f}"
-            "  [DS (seasurface) / DC]")
-
-        if sa_adj > sa_limit:
-            info += (f"\nNote: Stretching in DS >> {sa}.\nThe reason "
-                     "is usually the interplay of center/domain/seasurface.")
 
     if verb > 0:
         print(info)
