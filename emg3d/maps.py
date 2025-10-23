@@ -481,6 +481,11 @@ def _points_from_grids(grid, values, xi, method):
 
 
 def interp_spline_3d(points, values, xi, **kwargs):
+
+    # `map_coordinates` only works for real data; split it up if complex.
+    # Note: SciPy 1.6 (12/2020) introduced complex-valued
+    #       ndimage.map_coordinates; replace eventually.
+    values_x = map_coordinates(values.real, coords, **kwargs)
     """Interpolate values in 3D with a cubic spline.
 
     This functionality is best accessed through :func:`emg3d.maps.interpolate`
@@ -521,25 +526,20 @@ def interp_spline_3d(points, values, xi, **kwargs):
         Values corresponding to ``xi``.
 
     """
-
-    # `map_coordinates` uses the indices of the input data (our values) as
-    # coordinates. We have therefore to transform our desired output
-    # coordinates to this artificial coordinate system too.
-    coords = np.empty(xi.T.shape)
     for i in range(3):
         coords[i] = interp1d(points[i], np.arange(len(points[i])),
                              kind='cubic', bounds_error=False,
                              fill_value='extrapolate')(xi[:, i])
-
-    # `map_coordinates` only works for real data; split it up if complex.
-    # Note: SciPy 1.6 (12/2020) introduced complex-valued
-    #       ndimage.map_coordinates; replace eventually.
-    values_x = map_coordinates(values.real, coords, **kwargs)
     if 'complex' in values.dtype.name:
         imag = map_coordinates(values.imag, coords, **kwargs)
         values_x = values_x + 1j*imag
 
     return values_x
+
+    # `map_coordinates` uses the indices of the input data (our values) as
+    # coordinates. We have therefore to transform our desired output
+    # coordinates to this artificial coordinate system too.
+    coords = np.empty(xi.T.shape)
 
 
 @nb.njit(**_numba_setting)
